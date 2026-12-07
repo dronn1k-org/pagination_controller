@@ -5,7 +5,7 @@ The `pagination_controller` package provides an abstract and reusable pagination
 ## Features
 
 - **Supports different pagination methods:** `OffsetPagination`, `PagePagination`.
-- **Mixin-based Pagination Handling:** Allows easy integration with both Cubit and Flutter state management approaches.
+- **Mixin-based Pagination Handling:** Built on Flutter's `ChangeNotifier`, no third-party state management required.
 - **Error and Empty States Handling:** Easily manage different states like errors, empty lists, and data retrieval success.
 - **Customizable:** Allows usage of different item types, pagination strategies, and error types.
 
@@ -15,17 +15,17 @@ Add the following line to your `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  pagination_controller: ^0.0.1
+  pagination_controller: ^1.0.0-beta.1
 ```
 
 Then, run `flutter pub get` to install the package.
 
 ## Usage
 
-### Example: Using Cubit for Pagination
+### Example: Paginated list with `FlutterPaginationController`
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pagination_controller/pagination_controller.dart';
 
 class TemplateData {
@@ -50,7 +50,7 @@ class MainApp extends StatefulWidget {
 
 class _MainAppState extends State<MainApp> {
   final controller =
-      CubitPaginationController<TemplateData, OffsetPagination, String>(
+      FlutterPaginationController<TemplateData, OffsetPagination, String>(
     firstPagePointer: const OffsetPagination(offset: 0),
     getPageFunc: (pagination) {
       return Future.delayed(
@@ -66,6 +66,12 @@ class _MainAppState extends State<MainApp> {
   );
 
   @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
@@ -75,7 +81,7 @@ class _MainAppState extends State<MainApp> {
             onRefresh: () async => controller.getFirst(),
             child: SingleChildScrollView(
               controller: controller.scrollController,
-              child: CubitPaginatedListBuilder<TemplateData, OffsetPagination, String>(
+              child: FlutterPaginatedListBuilder<TemplateData, OffsetPagination, String>(
                 controller: controller,
                 dataBuilder: (context, state, isProcessing) => Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -108,20 +114,20 @@ class _MainAppState extends State<MainApp> {
     );
   }
 }
-
 ```
 
-### Example: Using ScrollController for Pagination
+### Using ScrollController
+
+The controller listens to its `scrollController` and loads the next page when the user scrolls close to the end of the list. Attach `controller.scrollController` to your scrollable widget, as in the example above. You can also pass your own `ScrollController` to the constructor:
 
 ```dart
-final flutterController = FlutterPaginationController<ItemType, PagePagination, ErrorType>(
-  firstPagePointer: PagePagination(page: 1),
+final controller = FlutterPaginationController<ItemType, PagePagination, ErrorType>(
+  firstPagePointer: const PagePagination(page: 1),
+  scrollController: myScrollController,
   getPageFunc: (pagination) async {
     // Fetch data from an API or database
   },
 );
-
-// Use flutterController with any scrollable widget, like ListView
 ```
 
 ## Pagination Methods

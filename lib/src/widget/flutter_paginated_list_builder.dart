@@ -2,21 +2,31 @@ import 'package:flutter/widgets.dart';
 import 'package:pagination_controller/src/base/pagination_controller_base.dart';
 import 'package:pagination_controller/src/controller/flutter_pagination_controller.dart';
 
-class FlutterPaginatedListBuilder<ItemType, PM extends PaginationMethod,
-    ErrorType> extends StatelessWidget {
+class FlutterPaginatedListBuilder<
+  ItemType,
+  PM extends PaginationMethod,
+  ErrorType
+>
+    extends StatelessWidget {
   final FlutterPaginationController<ItemType, PM, ErrorType> controller;
   final Widget Function(
-      BuildContext context,
-      DataListPCState<ItemType, PM, ErrorType> dataState,
-      bool isProcessing) dataBuilder;
+    BuildContext context,
+    DataListPCState<ItemType, PM, ErrorType> dataState,
+    bool isProcessing,
+  )
+  dataBuilder;
   final Widget Function(
-      BuildContext context,
-      EmptyListPCState<ItemType, PM, ErrorType> emptyState,
-      bool isProcessing) emptyBuilder;
+    BuildContext context,
+    EmptyListPCState<ItemType, PM, ErrorType> emptyState,
+    bool isProcessing,
+  )
+  emptyBuilder;
   final Widget Function(
-      BuildContext context,
-      ErrorListPCState<ItemType, PM, ErrorType> errorState,
-      bool isProcessing) errorBuilder;
+    BuildContext context,
+    ErrorListPCState<ItemType, PM, ErrorType> errorState,
+    bool isProcessing,
+  )
+  errorBuilder;
 
   const FlutterPaginatedListBuilder({
     super.key,
@@ -31,24 +41,39 @@ class FlutterPaginatedListBuilder<ItemType, PM extends PaginationMethod,
     return _FlutterPaginatedListBuilder(
       controller: controller,
       builder: (context, state, isProcessing) => switch (state) {
-        DataListPCState<ItemType, PM, ErrorType>() =>
-          dataBuilder(context, state, isProcessing),
-        EmptyListPCState<ItemType, PM, ErrorType>() =>
-          emptyBuilder(context, state, isProcessing),
-        ErrorListPCState<ItemType, PM, ErrorType>() =>
-          errorBuilder(context, state, isProcessing),
+        DataListPCState<ItemType, PM, ErrorType>() => dataBuilder(
+          context,
+          state,
+          isProcessing,
+        ),
+        EmptyListPCState<ItemType, PM, ErrorType>() => emptyBuilder(
+          context,
+          state,
+          isProcessing,
+        ),
+        ErrorListPCState<ItemType, PM, ErrorType>() => errorBuilder(
+          context,
+          state,
+          isProcessing,
+        ),
       },
     );
   }
 }
 
-class _FlutterPaginatedListBuilder<ItemType, PM extends PaginationMethod,
-    ErrorType> extends StatelessWidget {
+class _FlutterPaginatedListBuilder<
+  ItemType,
+  PM extends PaginationMethod,
+  ErrorType
+>
+    extends StatelessWidget {
   final FlutterPaginationController<ItemType, PM, ErrorType> controller;
   final Widget Function(
-      BuildContext context,
-      PaginationControllerState<ItemType, PM, ErrorType> state,
-      bool isProcessing) builder;
+    BuildContext context,
+    PaginationControllerState<ItemType, PM, ErrorType> state,
+    bool isProcessing,
+  )
+  builder;
 
   const _FlutterPaginatedListBuilder({
     super.key,

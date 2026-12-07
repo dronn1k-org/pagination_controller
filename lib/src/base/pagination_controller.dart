@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:pagination_controller/src/base/pagination_controller_result.dart';
 import 'package:pagination_controller/src/base/pagination_controller_state.dart';
 import 'package:pagination_controller/src/base/pagination_method.dart';
@@ -10,15 +10,20 @@ import 'package:pagination_controller/src/base/pagination_method.dart';
 /// [ItemType] is the type of items to be paginated.
 /// [PM] is the pagination method that extends [PaginationMethod].
 /// [ErrorType] defines the error type that the controller may return.
-abstract interface class PaginationController<ItemType,
-    PM extends PaginationMethod, ErrorType> {
+abstract interface class PaginationController<
+  ItemType,
+  PM extends PaginationMethod,
+  ErrorType
+> {
   /// ScrollController used to track the scrolling events.
   abstract final ScrollController scrollController;
 
   /// A function that fetches the next page of data.
   /// [pagination] is the current pagination pointer.
   abstract final Future<PaginationResult<ItemType, PM, ErrorType>> Function(
-      PM pagination) getPageFunc;
+    PM pagination,
+  )
+  getPageFunc;
 
   /// The initial page pointer.
   abstract final PM firstPagePointer;

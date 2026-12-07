@@ -1,4 +1,3 @@
-import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pagination_controller/pagination_controller.dart';
 
@@ -8,16 +7,19 @@ class TemplateData {
   const TemplateData(this.index);
 }
 
-List<TemplateData> _testDataList =
-    List<TemplateData>.generate(30, (index) => TemplateData(index));
+List<TemplateData> _testDataList = List<TemplateData>.generate(
+  30,
+  (index) => TemplateData(index),
+);
 
 void main() {
   group('pagination tests', () {
-    late CubitPaginationController<TemplateData, OffsetPagination, String>
-        controller;
+    late FlutterPaginationController<TemplateData, OffsetPagination, String>
+    controller;
     const firstPagePointer = OffsetPagination(offset: 0);
+
     setUp(() {
-      controller = CubitPaginationController(
+      controller = FlutterPaginationController(
         firstPagePointer: firstPagePointer,
         loadFirstPageOnInit: false,
         getPageFunc: (pagination) async {
@@ -31,33 +33,43 @@ void main() {
         },
       );
     });
-    blocTest(
-      'getFirstPage',
-      build: () => controller,
-      act: (bloc) => bloc.getFirst(),
-      expect: () => <dynamic>[
+
+    tearDown(() => controller.dispose());
+
+    test('getFirstPage', () async {
+      await controller.getFirst();
+
+      expect(
+        controller.state,
         isA<DataListPCState<TemplateData, OffsetPagination, String>>()
             .having((s) => s.isLastItems, 'isLastPage', false)
-            .having((s) => s.itemList.length, 'itemList.length',
-                firstPagePointer.limit),
-      ],
-    );
-    blocTest(
-      'getSecondPage',
-      build: () => controller,
-      act: (bloc) {
-        bloc.getFirst();
-        bloc.getNext();
-      },
-      skip: 1,
-      expect: () => <dynamic>[
+            .having(
+              (s) => s.itemList.length,
+              'itemList.length',
+              firstPagePointer.limit,
+            ),
+      );
+    });
+
+    test('getSecondPage', () async {
+      await controller.getFirst();
+      await controller.getNext();
+
+      expect(
+        controller.state,
         isA<DataListPCState<TemplateData, OffsetPagination, String>>()
             .having((s) => s.isLastItems, 'isLastPage', false)
-            .having((s) => s.itemList.length, 'itemList.length',
-                firstPagePointer.limit * 2)
-            .having((s) => s.lastPagination.offset, 'lastPagination.offset',
-                firstPagePointer.limit),
-      ],
-    );
+            .having(
+              (s) => s.itemList.length,
+              'itemList.length',
+              firstPagePointer.limit * 2,
+            )
+            .having(
+              (s) => s.lastPagination.offset,
+              'lastPagination.offset',
+              firstPagePointer.limit,
+            ),
+      );
+    });
   });
 }

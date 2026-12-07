@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pagination_controller/pagination_controller.dart';
 
 class TemplateData {
@@ -7,8 +7,10 @@ class TemplateData {
   const TemplateData(this.index);
 }
 
-List<TemplateData> _testDataList =
-    List<TemplateData>.generate(30, (index) => TemplateData(index));
+List<TemplateData> _testDataList = List<TemplateData>.generate(
+  30,
+  (index) => TemplateData(index),
+);
 
 void main() {
   runApp(const MainApp());
@@ -23,26 +25,35 @@ class MainApp extends StatefulWidget {
 
 class _MainAppState extends State<MainApp> {
   final controller =
-      CubitPaginationController<TemplateData, OffsetPagination, String>(
-    firstPagePointer: const OffsetPagination(offset: 0),
-    getPageFunc: (pagination) {
-      return Future.delayed(
-          const Duration(seconds: 2),
-          () => SuccessPaginationResult(
-                itemList: _testDataList
-                    .skip(pagination.offset)
-                    .take(pagination.limit)
-                    .toList(),
-                pagination: pagination,
-              ));
-    },
-  );
+      FlutterPaginationController<TemplateData, OffsetPagination, String>(
+        firstPagePointer: const OffsetPagination(offset: 0),
+        getPageFunc: (pagination) {
+          return Future.delayed(
+            const Duration(seconds: 2),
+            () => SuccessPaginationResult(
+              itemList: _testDataList
+                  .skip(pagination.offset)
+                  .take(pagination.limit)
+                  .toList(),
+              pagination: pagination,
+            ),
+          );
+        },
+      );
 
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 5),
-        () => controller.updateItemAt(2, const TemplateData(52)));
+    Future.delayed(
+      const Duration(seconds: 5),
+      () => controller.updateItemAt(2, const TemplateData(52)),
+    );
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -54,7 +65,7 @@ class _MainAppState extends State<MainApp> {
             onRefresh: () async => controller.getFirst(),
             child: SingleChildScrollView(
               controller: controller.scrollController,
-              child: CubitPaginatedListBuilder(
+              child: FlutterPaginatedListBuilder(
                 controller: controller,
                 dataBuilder: (context, state, isProcessing) => Column(
                   crossAxisAlignment: CrossAxisAlignment.center,

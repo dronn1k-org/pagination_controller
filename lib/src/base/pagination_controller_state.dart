@@ -5,19 +5,25 @@ import 'package:pagination_controller/src/base/pagination_method.dart';
 /// [ItemType] is the type of items being paginated.
 /// [PM] is the pagination method used.
 /// [ErrorType] represents possible errors.
-sealed class PaginationControllerState<ItemType, PM extends PaginationMethod,
-    ErrorType> {
+sealed class PaginationControllerState<
+  ItemType,
+  PM extends PaginationMethod,
+  ErrorType
+> {
   abstract final PM lastPagination;
 
   /// Creates a new state with the updated pagination pointer.
   PaginationControllerState<ItemType, PM, ErrorType> copyWithPagination(
-      PM pagination);
+    PM pagination,
+  );
 
   PM? get refreshingPagination;
   PM? get nextPagination;
 
   PaginationControllerState<ItemType, PM, ErrorType> updateItemAt(
-      int index, ItemType newItem);
+    int index,
+    ItemType newItem,
+  );
   PaginationControllerState<ItemType, PM, ErrorType> removeItemAt(int index);
 }
 
@@ -46,9 +52,10 @@ class DataListPCState<ItemType, PM extends PaginationMethod, ErrorType>
   @override
   DataListPCState<ItemType, PM, ErrorType> copyWithPagination(PM pagination) =>
       DataListPCState(
-          itemList: itemList,
-          lastPagination: pagination,
-          isLastItems: isLastItems);
+        itemList: itemList,
+        lastPagination: pagination,
+        isLastItems: isLastItems,
+      );
 
   @override
   PaginationControllerState<ItemType, PM, ErrorType> removeItemAt(int index) =>
@@ -60,12 +67,13 @@ class DataListPCState<ItemType, PM extends PaginationMethod, ErrorType>
 
   @override
   PaginationControllerState<ItemType, PM, ErrorType> updateItemAt(
-          int index, ItemType newItem) =>
-      DataListPCState(
-        itemList: [...itemList]..[index] = newItem,
-        isLastItems: isLastItems,
-        lastPagination: lastPagination,
-      );
+    int index,
+    ItemType newItem,
+  ) => DataListPCState(
+    itemList: [...itemList]..[index] = newItem,
+    isLastItems: isLastItems,
+    lastPagination: lastPagination,
+  );
 }
 
 /// Represents an empty list state.
@@ -76,15 +84,11 @@ class EmptyListPCState<ItemType, PM extends PaginationMethod, ErrorType>
   @override
   final PM lastPagination;
 
-  const EmptyListPCState({
-    required this.lastPagination,
-  });
+  const EmptyListPCState({required this.lastPagination});
 
   @override
   EmptyListPCState<ItemType, PM, ErrorType> copyWithPagination(PM pagination) {
-    return EmptyListPCState(
-      lastPagination: pagination,
-    );
+    return EmptyListPCState(lastPagination: pagination);
   }
 
   @override
@@ -99,8 +103,9 @@ class EmptyListPCState<ItemType, PM extends PaginationMethod, ErrorType>
 
   @override
   PaginationControllerState<ItemType, PM, ErrorType> updateItemAt(
-          int index, ItemType newItem) =>
-      this;
+    int index,
+    ItemType newItem,
+  ) => this;
 }
 
 /// Represents an error state with an optional [description].
@@ -110,10 +115,7 @@ class ErrorListPCState<ItemType, PM extends PaginationMethod, ErrorType>
   final PM lastPagination;
   final ErrorType? description;
 
-  ErrorListPCState({
-    required this.lastPagination,
-    this.description,
-  });
+  ErrorListPCState({required this.lastPagination, this.description});
 
   @override
   ErrorListPCState<ItemType, PM, ErrorType> copyWithPagination(PM pagination) {
@@ -135,6 +137,7 @@ class ErrorListPCState<ItemType, PM extends PaginationMethod, ErrorType>
 
   @override
   PaginationControllerState<ItemType, PM, ErrorType> updateItemAt(
-          int index, ItemType newItem) =>
-      this;
+    int index,
+    ItemType newItem,
+  ) => this;
 }

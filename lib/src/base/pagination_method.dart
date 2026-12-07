@@ -21,11 +21,9 @@ class OffsetPagination implements PaginationMethod {
 
   final int offset;
 
-  const OffsetPagination({
-    required this.offset,
-    this.limit = 10,
-  })  : assert(offset >= 0, 'Offset number should be higher or equal than 0'),
-        assert(limit > 0, 'Limit number should be higher than 0');
+  const OffsetPagination({required this.offset, this.limit = 10})
+    : assert(offset >= 0, 'Offset number should be higher or equal than 0'),
+      assert(limit > 0, 'Limit number should be higher than 0');
 
   @override
   PaginationMethod first([int? limit]) {
@@ -35,7 +33,9 @@ class OffsetPagination implements PaginationMethod {
 
   @override
   PaginationMethod next([int? limit]) => OffsetPagination(
-      offset: offset + (limit ?? this.limit), limit: limit ?? this.limit);
+    offset: offset + (limit ?? this.limit),
+    limit: limit ?? this.limit,
+  );
 
   @override
   PaginationMethod allCurrent() =>
@@ -49,11 +49,9 @@ class PagePagination implements PaginationMethod {
   final int page;
   final int limit;
 
-  const PagePagination({
-    required this.page,
-    this.limit = 10,
-  })  : assert(page > 0, 'Page number should be higher than 0'),
-        assert(limit > 0, 'Limit number should be higher than 0');
+  const PagePagination({required this.page, this.limit = 10})
+    : assert(page > 0, 'Page number should be higher than 0'),
+      assert(limit > 0, 'Limit number should be higher than 0');
 
   @override
   PaginationMethod allCurrent() => PagePagination(page: 1, limit: page * limit);

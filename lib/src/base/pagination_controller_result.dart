@@ -5,8 +5,11 @@ import 'package:pagination_controller/src/base/pagination_method.dart';
 /// [ItemType] represents the type of items returned by pagination.
 /// [PM] is the pagination method used.
 /// [ErrorType] represents possible errors.
-sealed class PaginationResult<ItemType, PM extends PaginationMethod,
-    ErrorType> {}
+sealed class PaginationResult<
+  ItemType,
+  PM extends PaginationMethod,
+  ErrorType
+> {}
 
 /// Represents a successful pagination result.
 ///
@@ -33,8 +36,5 @@ class ErrorPaginationResult<ItemType, PM extends PaginationMethod, ErrorType>
   final PM pagination;
   final ErrorType? data;
 
-  const ErrorPaginationResult({
-    required this.pagination,
-    this.data,
-  });
+  const ErrorPaginationResult({required this.pagination, this.data});
 }
