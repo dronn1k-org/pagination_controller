@@ -4,93 +4,58 @@ import 'package:pagination_controller/src/base/pagination_controller_result.dart
 import 'package:pagination_controller/src/base/pagination_controller_state.dart';
 import 'package:pagination_controller/src/base/pagination_method.dart';
 
-/// Mixin that provides pagination handling logic.
-///
-/// This mixin implements the methods of [PaginationController] and provides
-/// the core logic for handling the pagination process, including fetching
-/// the first page, the next page, and refreshing the current pagination.
-///
-/// [ItemType] is the type of items being paginated.
-/// [PM] is the pagination method used, which must extend [PaginationMethod].
-/// [ErrorType] represents possible errors.
 mixin PaginationHandler<ItemType, PM extends PaginationMethod, ErrorType>
     implements PaginationController<ItemType, PM, ErrorType> {
-  /// Core logic for handling pagination requests.
-  ///
-  /// [pagination] is the current pagination pointer.
-  /// [replaceOldList] determines whether the new items should replace the
-  /// current list or be appended to it. By default, it's set to false.
   @protected
   Future<PaginationControllerState<ItemType, PM, ErrorType>> handlePagination(
     PM pagination, [
     bool replaceOldList = false,
   ]) async {
-    switch (state) {
-      case DataListPCState<ItemType, PM, ErrorType>(:final itemList):
-        final getPageResult = await getPageFunc(pagination);
+    final pageResult = await getPageFunc(pagination);
 
-        switch (getPageResult) {
-          case SuccessPaginationResult<ItemType, PM, ErrorType>(
-            :final isLastItemList,
-            itemList: final newItemList,
-            :final pagination,
-          ):
-            if (newItemList.isEmpty) {
-              if (pagination == firstPagePointer) {
-                return EmptyListPCState(lastPagination: pagination);
-              } else {
-                return DataListPCState(
-                  itemList: itemList,
-                  lastPagination: pagination,
-                  isLastItems: true,
-                );
-              }
-            }
+    // The state is read only after the response, so changes made while the
+    // page was loading are merged instead of being overwritten.
+    return switch (pageResult) {
+      SuccessPaginationResult<ItemType, PM, ErrorType>() => _mergeSuccessPage(
+        pageResult,
+        replaceOldList,
+      ),
+      ErrorPaginationResult<ItemType, PM, ErrorType>(
+        :final pagination,
+        :final data,
+      ) =>
+        ErrorListPCState(lastPagination: pagination, description: data),
+    };
+  }
 
-            return DataListPCState(
-              itemList: replaceOldList
-                  ? newItemList
-                  : [...itemList, ...newItemList],
+  PaginationControllerState<ItemType, PM, ErrorType> _mergeSuccessPage(
+    SuccessPaginationResult<ItemType, PM, ErrorType> pageResult,
+    bool shouldReplaceOldList,
+  ) {
+    final currentItemList = switch (state) {
+      DataListPCState<ItemType, PM, ErrorType>(:final itemList) => itemList,
+      EmptyListPCState<ItemType, PM, ErrorType>() ||
+      ErrorListPCState<ItemType, PM, ErrorType>() => <ItemType>[],
+    };
+    final newItemList = pageResult.itemList;
+    final pagination = pageResult.pagination;
+
+    if (newItemList.isEmpty) {
+      return pagination == firstPagePointer
+          ? EmptyListPCState(lastPagination: pagination)
+          : DataListPCState(
+              itemList: currentItemList,
               lastPagination: pagination,
-              isLastItems: isLastItemList,
+              isLastItems: true,
             );
-          case ErrorPaginationResult<ItemType, PM, ErrorType>(
-            :final pagination,
-          ):
-            return ErrorListPCState(lastPagination: pagination);
-        }
-      case ErrorListPCState<ItemType, PM, ErrorType>():
-      case EmptyListPCState<ItemType, PM, ErrorType>():
-        final getPageResult = await getPageFunc(pagination);
-
-        switch (getPageResult) {
-          case SuccessPaginationResult<ItemType, PM, ErrorType>(
-            :final isLastItemList,
-            :final itemList,
-            :final pagination,
-          ):
-            if (itemList.isEmpty) {
-              if (pagination == firstPagePointer) {
-                return EmptyListPCState(lastPagination: pagination);
-              } else {
-                return DataListPCState(
-                  itemList: itemList,
-                  lastPagination: pagination,
-                  isLastItems: true,
-                );
-              }
-            }
-
-            return DataListPCState(
-              itemList: itemList,
-              lastPagination: pagination,
-              isLastItems: isLastItemList,
-            );
-          case ErrorPaginationResult<ItemType, PM, ErrorType>(
-            :final pagination,
-          ):
-            return ErrorListPCState(lastPagination: pagination);
-        }
     }
+
+    return DataListPCState(
+      itemList: shouldReplaceOldList
+          ? newItemList
+          : [...currentItemList, ...newItemList],
+      lastPagination: pagination,
+      isLastItems: pageResult.isLastItemList,
+    );
   }
 }

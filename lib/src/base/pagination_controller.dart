@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:pagination_controller/src/base/pagination_controller_result.dart';
 import 'package:pagination_controller/src/base/pagination_controller_state.dart';
@@ -29,7 +30,7 @@ abstract interface class PaginationController<
   abstract final PM firstPagePointer;
 
   /// A notifier to indicate if a page is being processed.
-  abstract final ValueNotifier<bool> isProcessing;
+  abstract final ValueListenable<bool> isProcessing;
 
   /// Current state of the pagination controller.
   PaginationControllerState<ItemType, PM, ErrorType> get state;

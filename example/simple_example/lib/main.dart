@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:pagination_controller/pagination_controller.dart';
 
@@ -41,10 +43,12 @@ class _MainAppState extends State<MainApp> {
         },
       );
 
+  late final Timer _updateItemTimer;
+
   @override
   void initState() {
     super.initState();
-    Future.delayed(
+    _updateItemTimer = Timer(
       const Duration(seconds: 5),
       () => controller.updateItemAt(2, const TemplateData(52)),
     );
@@ -52,6 +56,7 @@ class _MainAppState extends State<MainApp> {
 
   @override
   void dispose() {
+    _updateItemTimer.cancel();
     controller.dispose();
     super.dispose();
   }
